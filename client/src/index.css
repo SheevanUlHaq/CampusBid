@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  /* Primary — Navy */
+  --color-primary-50: #eef2f9;
+  --color-primary-100: #d6e0ee;
+  --color-primary-200: #adc1dd;
+  --color-primary-300: #7d9cc7;
+  --color-primary-400: #4c74ab;
+  --color-primary-500: #2d5490;
+  --color-primary-600: #1e3f73;
+  --color-primary-700: #17325c;
+  --color-primary-800: #11254a;
+  --color-primary-900: #0b1a36;
+
+  /* Success — Emerald */
+  --color-success-50: #ecfdf5;
+  --color-success-100: #d1fae5;
+  --color-success-500: #10b981;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+
+  /* Danger — for auction/report/error states */
+  --color-danger-50: #fef2f2;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+
+  /* Gray — secondary/neutral scale */
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+body {
+  @apply bg-white text-gray-900 font-sans antialiased;
+}
