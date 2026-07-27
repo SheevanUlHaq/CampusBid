@@ -1,0 +1,27 @@
+import express from "express";
+import {
+  createListing,
+  getListings,
+  getListingById,
+  updateListing,
+  deleteListing,
+  markAsSold,
+  getMyListings,
+} from "../controllers/listingController.js";
+import { protect } from "../middleware/auth.js";
+import upload from "../middleware/upload.js";
+
+const router = express.Router();
+
+// /mine must come before /:id or Express treats "mine" as an :id param
+router.get("/mine", protect, getMyListings);
+
+router.get("/", getListings);
+router.post("/", protect, upload.array("images", 6), createListing);
+
+router.get("/:id", getListingById);
+router.put("/:id", protect, upload.array("images", 6), updateListing);
+router.delete("/:id", protect, deleteListing);
+router.patch("/:id/sold", protect, markAsSold);
+
+export default router;

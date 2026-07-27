@@ -1,0 +1,148 @@
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import listingService from "../services/listingService.js";
+import { useAuth } from "../context/AuthContext.jsx";
+import Container from "../components/ui/Container.jsx";
+import Card from "../components/ui/Card.jsx";
+import Badge from "../components/ui/Badge.jsx";
+import Button from "../components/ui/Button.jsx";
+
+function formatCurrency(amount) {
+  return `₹${Number(amount).toLocaleString("en-IN")}`;
+}
+
+function ListingDetail() {
+  const { id } = useParams();
+  const { user } = useAuth();
+
+  const [listing, setListing] = useState(null);
+  const [activeImage, setActiveImage] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    listingService
+      .getById(id)
+      .then((data) => setListing(data.listing))
+      .catch(() => setError("Listing not found."))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading)
+    return <p className="text-center text-gray-400 py-20">Loading...</p>;
+  if (error)
+    return <p className="text-center text-danger-600 py-20">{error}</p>;
+  if (!listing) return null;
+
+  const isAuction = listing.listingType === "auction";
+  const isOwner = user?.id === listing.seller._id;
+  const displayPrice = isAuction
+    ? listing.currentHighestBid || listing.startingPrice
+    : listing.price;
+
+  return (
+    <Container className="py-10">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div>
+          <div className="aspect-[4/3] rounded-xl overflow-hidden bg-gray-100">
+            <img
+              src={listing.images[activeImage]}
+              alt={listing.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          {listing.images.length > 1 && (
+            <div className="flex gap-2 mt-3">
+              {listing.images.map((img, idx) => (
+                <button
+                  key={img}
+                  onClick={() => setActiveImage(idx)}
+                  className={`w-16 h-16 rounded-lg overflow-hidden border-2 ${
+                    idx === activeImage
+                      ? "border-primary-600"
+                      : "border-transparent"
+                  }`}
+                >
+                  <img
+                    src={img}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-2xl font-semibold text-gray-900">
+              {listing.title}
+            </h1>
+            {isAuction && <Badge variant="primary">Auction</Badge>}
+            {listing.status !== "active" && (
+              <Badge variant="gray">{listing.status}</Badge>
+            )}
+          </div>
+
+          <p className="text-gray-500 mt-2">{listing.description}</p>
+
+          <div className="flex gap-2 mt-4">
+            <Badge variant="gray">{listing.category}</Badge>
+            <Badge variant="gray">{listing.condition}</Badge>
+            <Badge variant="gray">{listing.hostel}</Badge>
+          </div>
+
+          <Card className="mt-6">
+            <p className="text-sm text-gray-500">
+              {isAuction
+                ? listing.currentHighestBid
+                  ? "Current highest bid"
+                  : "Starting price"
+                : "Price"}
+            </p>
+            <p className="text-3xl font-semibold text-gray-900 mt-1">
+              {formatCurrency(displayPrice)}
+            </p>
+
+            {isAuction && (
+              <p className="text-sm text-gray-400 mt-2">
+                Auction ends{" "}
+                {new Date(listing.auctionEndTime).toLocaleString("en-IN")}
+              </p>
+            )}
+
+            <div className="mt-4">
+              {isOwner ? (
+                <p className="text-sm text-gray-400">
+                  This is your own listing.
+                </p>
+              ) : isAuction ? (
+                <Button className="w-full" disabled>
+                  Bidding available in the next phase
+                </Button>
+              ) : (
+                <Button
+                  className="w-full"
+                  disabled={listing.status !== "active"}
+                >
+                  {listing.status === "active"
+                    ? "Buy now"
+                    : "No longer available"}
+                </Button>
+              )}
+            </div>
+          </Card>
+
+          <Card className="mt-4">
+            <p className="text-sm text-gray-500">Seller</p>
+            <p className="font-medium text-gray-900">{listing.seller.name}</p>
+            <p className="text-sm text-gray-500">{listing.seller.hostel}</p>
+          </Card>
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+export default ListingDetail;

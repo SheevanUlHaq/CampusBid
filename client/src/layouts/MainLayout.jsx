@@ -16,13 +16,30 @@ function MainLayout() {
     <div className="min-h-screen bg-white">
       <header className="border-b border-gray-200">
         <Container className="flex h-16 items-center justify-between">
-          <Link to="/" className="text-lg font-semibold text-primary-800">
-            CampusBid
-          </Link>
+          <div className="flex items-center gap-6">
+            <Link to="/" className="text-lg font-semibold text-primary-800">
+              CampusBid
+            </Link>
+            <Link
+              to="/marketplace"
+              className="text-sm text-gray-600 hover:text-gray-900"
+            >
+              Marketplace
+            </Link>
+          </div>
 
           <nav className="flex items-center gap-3">
             {user ? (
               <>
+                <Link
+                  to="/my-listings"
+                  className="text-sm text-gray-600 hover:text-gray-900"
+                >
+                  My listings
+                </Link>
+                <Link to="/sell">
+                  <Button size="sm">Sell</Button>
+                </Link>
                 <span className="text-sm text-gray-600">
                   Hi, {user.name.split(" ")[0]}
                 </span>
