@@ -15,7 +15,7 @@ function ListingCard({ listing }) {
   return (
     <Link to={`/listings/${listing._id}`}>
       <Card hoverable className="p-0 overflow-hidden h-full flex flex-col">
-        <div className="aspect-[4/3] bg-gray-100 overflow-hidden">
+        <div className="aspect-4/3 bg-gray-100 overflow-hidden">
           <img
             src={listing.images[0]}
             alt={listing.title}

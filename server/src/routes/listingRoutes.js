@@ -8,6 +8,7 @@ import {
   markAsSold,
   getMyListings,
 } from "../controllers/listingController.js";
+import { placeBid, getBidHistory } from "../controllers/bidController.js";
 import { protect } from "../middleware/auth.js";
 import upload from "../middleware/upload.js";
 
@@ -18,6 +19,9 @@ router.get("/mine", protect, getMyListings);
 
 router.get("/", getListings);
 router.post("/", protect, upload.array("images", 6), createListing);
+
+router.post("/:id/bids", protect, placeBid);
+router.get("/:id/bids", getBidHistory);
 
 router.get("/:id", getListingById);
 router.put("/:id", protect, upload.array("images", 6), updateListing);

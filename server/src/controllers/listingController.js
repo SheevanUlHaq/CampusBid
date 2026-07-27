@@ -1,5 +1,6 @@
 import asyncHandler from "../utils/asyncHandler.js";
 import uploadImages from "../utils/uploadImages.js";
+import closeExpiredAuctions from "../utils/closeExpiredAuctions.js";
 import Listing from "../models/Listing.js";
 
 const createListing = asyncHandler(async (req, res) => {
@@ -47,6 +48,8 @@ const createListing = asyncHandler(async (req, res) => {
 });
 
 const getListings = asyncHandler(async (req, res) => {
+  await closeExpiredAuctions();
+
   const {
     category,
     hostel,
@@ -96,6 +99,8 @@ const getListings = asyncHandler(async (req, res) => {
 });
 
 const getListingById = asyncHandler(async (req, res) => {
+  await closeExpiredAuctions();
+
   const listing = await Listing.findById(req.params.id)
     .populate("seller", "name hostel email")
     .populate("currentHighestBidder", "name");

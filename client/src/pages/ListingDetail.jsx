@@ -1,11 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import listingService from "../services/listingService.js";
+import bidService from "../services/bidService.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import Container from "../components/ui/Container.jsx";
 import Card from "../components/ui/Card.jsx";
 import Badge from "../components/ui/Badge.jsx";
 import Button from "../components/ui/Button.jsx";
+import Input from "../components/ui/Input.jsx";
+import CountdownTimer from "../components/CountdownTimer.jsx";
+import BidHistory from "../components/BidHistory.jsx";
 
 function formatCurrency(amount) {
   return `₹${Number(amount).toLocaleString("en-IN")}`;
@@ -16,17 +20,46 @@ function ListingDetail() {
   const { user } = useAuth();
 
   const [listing, setListing] = useState(null);
+  const [bids, setBids] = useState([]);
   const [activeImage, setActiveImage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [bidAmount, setBidAmount] = useState("");
+  const [bidError, setBidError] = useState("");
+  const [placingBid, setPlacingBid] = useState(false);
+
+  const loadListing = useCallback(async () => {
+    const data = await listingService.getById(id);
+    setListing(data.listing);
+    if (data.listing.listingType === "auction") {
+      const bidData = await bidService.getHistory(id);
+      setBids(bidData.bids);
+    }
+  }, [id]);
+
   useEffect(() => {
-    listingService
-      .getById(id)
-      .then((data) => setListing(data.listing))
+    loadListing()
       .catch(() => setError("Listing not found."))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [loadListing]);
+
+  async function handleBidSubmit(e) {
+    e.preventDefault();
+    setBidError("");
+    setPlacingBid(true);
+    try {
+      await bidService.placeBid(id, bidAmount);
+      setBidAmount("");
+      await loadListing(); // refresh price + bid history with the new highest bid
+    } catch (err) {
+      setBidError(
+        err.response?.data?.message || "Could not place bid. Please try again.",
+      );
+    } finally {
+      setPlacingBid(false);
+    }
+  }
 
   if (loading)
     return <p className="text-center text-gray-400 py-20">Loading...</p>;
@@ -39,12 +72,16 @@ function ListingDetail() {
   const displayPrice = isAuction
     ? listing.currentHighestBid || listing.startingPrice
     : listing.price;
+  const minNextBid = isAuction
+    ? (listing.currentHighestBid || listing.startingPrice) +
+      (listing.currentHighestBid ? listing.minBidIncrement : 0)
+    : null;
 
   return (
     <Container className="py-10">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         <div>
-          <div className="aspect-[4/3] rounded-xl overflow-hidden bg-gray-100">
+          <div className="aspect-4/3 rounded-xl overflow-hidden bg-gray-100">
             <img
               src={listing.images[activeImage]}
               alt={listing.title}
@@ -105,10 +142,18 @@ function ListingDetail() {
               {formatCurrency(displayPrice)}
             </p>
 
-            {isAuction && (
+            {isAuction && listing.status === "active" && (
+              <p className="text-sm text-gray-500 mt-2">
+                Time left:{" "}
+                <CountdownTimer
+                  endTime={listing.auctionEndTime}
+                  onExpire={loadListing}
+                />
+              </p>
+            )}
+            {isAuction && listing.status !== "active" && (
               <p className="text-sm text-gray-400 mt-2">
-                Auction ends{" "}
-                {new Date(listing.auctionEndTime).toLocaleString("en-IN")}
+                Ended {new Date(listing.auctionEndTime).toLocaleString("en-IN")}
               </p>
             )}
 
@@ -118,9 +163,32 @@ function ListingDetail() {
                   This is your own listing.
                 </p>
               ) : isAuction ? (
-                <Button className="w-full" disabled>
-                  Bidding available in the next phase
-                </Button>
+                listing.status === "active" ? (
+                  <form onSubmit={handleBidSubmit} className="space-y-2">
+                    <Input
+                      type="number"
+                      min={minNextBid}
+                      value={bidAmount}
+                      onChange={(e) => setBidAmount(e.target.value)}
+                      placeholder={`Min bid: ${formatCurrency(minNextBid)}`}
+                      required
+                    />
+                    {bidError && (
+                      <p className="text-sm text-danger-600">{bidError}</p>
+                    )}
+                    <Button
+                      type="submit"
+                      className="w-full"
+                      disabled={placingBid}
+                    >
+                      {placingBid ? "Placing bid..." : "Place bid"}
+                    </Button>
+                  </form>
+                ) : (
+                  <Button className="w-full" disabled>
+                    Auction closed
+                  </Button>
+                )
               ) : (
                 <Button
                   className="w-full"
@@ -133,6 +201,13 @@ function ListingDetail() {
               )}
             </div>
           </Card>
+
+          {isAuction && (
+            <Card className="mt-4">
+              <h3 className="font-medium text-gray-900 mb-2">Bid history</h3>
+              <BidHistory bids={bids} />
+            </Card>
+          )}
 
           <Card className="mt-4">
             <p className="text-sm text-gray-500">Seller</p>

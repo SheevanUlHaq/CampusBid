@@ -82,7 +82,7 @@ function Marketplace() {
         <Select
           value={filters.sort}
           onChange={(e) => updateFilter("sort", e.target.value)}
-          className="max-w-[220px]"
+          className="max-w-55"
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
