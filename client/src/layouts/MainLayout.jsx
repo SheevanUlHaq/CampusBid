@@ -31,6 +31,14 @@ function MainLayout() {
           <nav className="flex items-center gap-3">
             {user ? (
               <>
+                {user.role === "admin" && (
+                  <Link
+                    to="/admin"
+                    className="text-sm text-gray-600 hover:text-gray-900"
+                  >
+                    Admin
+                  </Link>
+                )}{" "}
                 <Link
                   to="/dashboard"
                   className="text-sm text-gray-600 hover:text-gray-900"
