@@ -7,6 +7,9 @@ import {
   deleteListing,
   markAsSold,
   getMyListings,
+  getActiveAuctions,
+  getWonAuctions,
+  getPurchasedItems,
 } from "../controllers/listingController.js";
 import { placeBid, getBidHistory } from "../controllers/bidController.js";
 import { protect } from "../middleware/auth.js";
@@ -19,6 +22,10 @@ router.get("/mine", protect, getMyListings);
 
 router.get("/", getListings);
 router.post("/", protect, upload.array("images", 6), createListing);
+
+router.get("/active-bids", protect, getActiveAuctions);
+router.get("/won-auctions", protect, getWonAuctions);
+router.get("/purchased", protect, getPurchasedItems);
 
 router.post("/:id/bids", protect, placeBid);
 router.get("/:id/bids", getBidHistory);

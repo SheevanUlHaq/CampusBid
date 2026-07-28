@@ -56,19 +56,17 @@ const placeBid = asyncHandler(async (req, res) => {
       _id: listingId,
       status: "active",
       auctionEndTime: { $gt: new Date() },
-      currentHighestBid: listing.currentHighestBid,
-      // $expr: {
-      //   $gte: [
-      //     bidAmount,
-      //     {
-      //       $cond: [
-      //         { $eq: ["$currentHighestBid", null] },
-      //         "$startingPrice",
-      //         { $add: ["$currentHighestBid", "$minBidIncrement"] },
-      //       ],
-      //     },
-      //   ],
-      // },
+      $expr: {
+        $gte: [
+          bidAmount,
+          {
+            $ifNull: [
+              { $add: ["$currentHighestBid", "$minBidIncrement"] },
+              "$startingPrice",
+            ],
+          },
+        ],
+      },
     },
     {
       $set: {

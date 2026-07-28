@@ -33,6 +33,18 @@ const listingService = {
     const res = await api.patch(`/listings/${id}/sold`, { buyerId });
     return res.data;
   },
+  getActiveBids: async () => {
+    const res = await api.get("/listings/active-bids");
+    return res.data;
+  },
+  getWonAuctions: async () => {
+    const res = await api.get("/listings/won-auctions");
+    return res.data;
+  },
+  getPurchased: async () => {
+    const res = await api.get("/listings/purchased");
+    return res.data;
+  },
 };
 
 export default listingService;

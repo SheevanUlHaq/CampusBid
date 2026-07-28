@@ -32,10 +32,10 @@ function MainLayout() {
             {user ? (
               <>
                 <Link
-                  to="/my-listings"
+                  to="/dashboard"
                   className="text-sm text-gray-600 hover:text-gray-900"
                 >
-                  My listings
+                  Dashboard
                 </Link>
                 <Link to="/sell">
                   <Button size="sm">Sell</Button>

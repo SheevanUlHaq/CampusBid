@@ -7,7 +7,7 @@ import Register from "./pages/Register.jsx";
 import Marketplace from "./pages/Marketplace.jsx";
 import ListingDetail from "./pages/ListingDetail.jsx";
 import CreateListing from "./pages/CreateListing.jsx";
-import MyListings from "./pages/MyListings.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 
 function App() {
   return (
@@ -22,7 +22,7 @@ function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/sell" element={<CreateListing />} />
-          <Route path="/my-listings" element={<MyListings />} />
+          <Route path="/dashboard" element={<Dashboard />} />
         </Route>
       </Route>
     </Routes>

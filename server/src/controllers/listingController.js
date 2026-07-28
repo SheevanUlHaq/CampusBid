@@ -2,6 +2,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import uploadImages from "../utils/uploadImages.js";
 import closeExpiredAuctions from "../utils/closeExpiredAuctions.js";
 import Listing from "../models/Listing.js";
+import Bid from "../models/Bid.js";
 
 const createListing = asyncHandler(async (req, res) => {
   const {
@@ -201,6 +202,46 @@ const getMyListings = asyncHandler(async (req, res) => {
   res.json({ success: true, listings });
 });
 
+// @route  GET /api/listings/active-bids   (protected)
+const getActiveAuctions = asyncHandler(async (req, res) => {
+  await closeExpiredAuctions();
+
+  // Listings this user has placed at least one bid on, that are still open —
+  // not just ones they're currently winning.
+  const listingIds = await Bid.distinct("listing", { bidder: req.user._id });
+
+  const listings = await Listing.find({
+    _id: { $in: listingIds },
+    listingType: "auction",
+    status: "active",
+  }).sort({ auctionEndTime: 1 });
+
+  res.json({ success: true, listings });
+});
+
+// @route  GET /api/listings/won-auctions   (protected)
+const getWonAuctions = asyncHandler(async (req, res) => {
+  await closeExpiredAuctions();
+
+  const listings = await Listing.find({
+    listingType: "auction",
+    status: "closed",
+    buyer: req.user._id,
+  }).sort({ updatedAt: -1 });
+
+  res.json({ success: true, listings });
+});
+
+// @route  GET /api/listings/purchased   (protected)
+const getPurchasedItems = asyncHandler(async (req, res) => {
+  const listings = await Listing.find({
+    status: "sold",
+    buyer: req.user._id,
+  }).sort({ updatedAt: -1 });
+
+  res.json({ success: true, listings });
+});
+
 export {
   createListing,
   getListings,
@@ -209,4 +250,7 @@ export {
   deleteListing,
   markAsSold,
   getMyListings,
+  getActiveAuctions,
+  getWonAuctions,
+  getPurchasedItems,
 };
