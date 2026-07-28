@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import listingService from "../services/listingService.js";
 import bidService from "../services/bidService.js";
+import chatService from "../services/chatService.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import Container from "../components/ui/Container.jsx";
 import Card from "../components/ui/Card.jsx";
@@ -59,6 +60,13 @@ function ListingDetail() {
     } finally {
       setPlacingBid(false);
     }
+  }
+
+  const navigate = useNavigate();
+
+  async function handleOpenChat() {
+    const data = await chatService.getOrCreateForListing(id);
+    navigate(`/messages/${data.conversation._id}`);
   }
 
   if (loading)
@@ -207,6 +215,16 @@ function ListingDetail() {
               <h3 className="font-medium text-gray-900 mb-2">Bid history</h3>
               <BidHistory bids={bids} />
             </Card>
+          )}
+
+          {listing.buyer && (listing.buyer === user?.id || isOwner) && (
+            <Button
+              variant="secondary"
+              className="w-full mt-3"
+              onClick={handleOpenChat}
+            >
+              {isOwner ? "Message buyer" : "Message seller"}
+            </Button>
           )}
 
           <Card className="mt-4">

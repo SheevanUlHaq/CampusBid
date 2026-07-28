@@ -8,6 +8,8 @@ import Marketplace from "./pages/Marketplace.jsx";
 import ListingDetail from "./pages/ListingDetail.jsx";
 import CreateListing from "./pages/CreateListing.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import Conversations from "./pages/Conversations.jsx";
+import ChatRoom from "./pages/ChatRoom.jsx";
 
 function App() {
   return (
@@ -23,6 +25,8 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/sell" element={<CreateListing />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/messages" element={<Conversations />} />
+          <Route path="/messages/:id" element={<ChatRoom />} />
         </Route>
       </Route>
     </Routes>

@@ -37,6 +37,12 @@ function MainLayout() {
                 >
                   Dashboard
                 </Link>
+                <Link
+                  to="/messages"
+                  className="text-sm text-gray-600 hover:text-gray-900"
+                >
+                  Messages
+                </Link>
                 <Link to="/sell">
                   <Button size="sm">Sell</Button>
                 </Link>
