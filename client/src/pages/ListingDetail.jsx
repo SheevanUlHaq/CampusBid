@@ -11,6 +11,7 @@ import Button from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
 import CountdownTimer from "../components/CountdownTimer.jsx";
 import BidHistory from "../components/BidHistory.jsx";
+import ReportModal from "../components/ReportModal.jsx";
 
 function formatCurrency(amount) {
   return `₹${Number(amount).toLocaleString("en-IN")}`;
@@ -29,6 +30,8 @@ function ListingDetail() {
   const [bidAmount, setBidAmount] = useState("");
   const [bidError, setBidError] = useState("");
   const [placingBid, setPlacingBid] = useState(false);
+
+  const [showReportModal, setShowReportModal] = useState(false);
 
   const loadListing = useCallback(async () => {
     const data = await listingService.getById(id);
@@ -232,6 +235,22 @@ function ListingDetail() {
             <p className="font-medium text-gray-900">{listing.seller.name}</p>
             <p className="text-sm text-gray-500">{listing.seller.hostel}</p>
           </Card>
+
+          {!isOwner && (
+            <button
+              onClick={() => setShowReportModal(true)}
+              className="text-sm text-gray-400 hover:text-danger-600 mt-4"
+            >
+              Report this listing
+            </button>
+          )}
+
+          {showReportModal && (
+            <ReportModal
+              listingId={listing._id}
+              onClose={() => setShowReportModal(false)}
+            />
+          )}
         </div>
       </div>
     </Container>

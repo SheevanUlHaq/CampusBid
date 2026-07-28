@@ -19,3 +19,5 @@ export const SORT_OPTIONS = [
   { value: "price_high", label: "Price: High to Low" },
   { value: "ending_soon", label: "Auctions ending soon" },
 ];
+
+export const REPORT_REASONS = ["Fake Listing", "Spam", "Wrong Images", "Fraud"];
