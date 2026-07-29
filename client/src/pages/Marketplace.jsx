@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
+
 import listingService from "../services/listingService.js";
 import ListingCard from "../components/ListingCard.jsx";
 import Container from "../components/ui/Container.jsx";
@@ -11,9 +13,11 @@ function Marketplace() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [searchParams] = useSearchParams();
+
   const [filters, setFilters] = useState({
     search: "",
-    category: "",
+    category: searchParams.get("category") || "",
     listingType: "",
     sort: "newest",
   });
