@@ -3,7 +3,6 @@
 A student-only marketplace and auction platform built for MANIT Bhopal — replacing scattered WhatsApp groups with one centralized place to buy, sell, and auction second-hand items on campus.
 
 **Live app:** https://campusbid-client.vercel.app
-**API:** https://campusbid-server.onrender.com/api
 
 > Note: the backend is hosted on Render's free tier, which spins down after 15 minutes of inactivity. The first request after idle time may take 30–50 seconds to respond while it wakes up.
 
