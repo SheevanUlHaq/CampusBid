@@ -3,7 +3,6 @@
 A student-only marketplace and auction platform built for MANIT Bhopal — replacing scattered WhatsApp groups with one centralized place to buy, sell, and auction second-hand items on campus.
 
 **Live app:** https://campusbid-client.vercel.app
-**API:** https://campusbid-server.onrender.com/api
 
 > Note: the backend is hosted on Render's free tier, which spins down after 15 minutes of inactivity. The first request after idle time may take 30–50 seconds to respond while it wakes up.
 
@@ -28,25 +27,27 @@ A student-only marketplace and auction platform built for MANIT Bhopal — repla
 
 ## Project Structure
 
+```
 campusbid/
-├── client/ # React + Vite frontend
-│ └── src/
-│ ├── components/ # Reusable UI (Button, Input, Card, Badge...) + feature components
-│ ├── pages/ # Route-level views
-│ ├── layouts/ # MainLayout (navbar + footer)
-│ ├── routes/ # ProtectedRoute, AdminRoute
-│ ├── context/ # AuthContext
-│ ├── services/ # Axios API calls, grouped by resource
-│ └── utils/ # Shared constants
+├── client/                    # React + Vite frontend
+│   └── src/
+│       ├── components/        # Reusable UI (Button, Input, Card, Badge...) + feature components
+│       ├── pages/              # Route-level views
+│       ├── layouts/            # MainLayout (navbar + footer)
+│       ├── routes/             # ProtectedRoute, AdminRoute
+│       ├── context/            # AuthContext
+│       ├── services/           # Axios API calls, grouped by resource
+│       └── utils/               # Shared constants
 │
-└── server/ # Express backend
-└── src/
-├── config/ # MongoDB + Cloudinary connection setup
-├── controllers/ # Business logic per resource
-├── middleware/ # Auth (JWT), error handling, file upload
-├── models/ # Mongoose schemas
-├── routes/ # Express routers
-└── utils/ # asyncHandler, token generation, image upload, auction closing
+└── server/                    # Express backend
+    └── src/
+        ├── config/             # MongoDB + Cloudinary connection setup
+        ├── controllers/        # Business logic per resource
+        ├── middleware/         # Auth (JWT), error handling, file upload
+        ├── models/             # Mongoose schemas
+        ├── routes/             # Express routers
+        └── utils/               # asyncHandler, token generation, image upload, auction closing
+```
 
 ## Architecture Notes
 
@@ -79,6 +80,8 @@ npm run dev             # runs on localhost:5173
 ### Environment Variables
 
 **`server/.env`**
+
+```
 PORT=5000
 NODE_ENV=development
 MONGO_URI=your_mongodb_atlas_uri
@@ -88,9 +91,13 @@ CLIENT_URL=http://localhost:5173
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
+```
 
 **`client/.env`**
+
+```
 VITE_API_URL=http://localhost:5000/api
+```
 
 ## Roadmap
 
