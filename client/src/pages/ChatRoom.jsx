@@ -15,6 +15,7 @@ function ChatRoom() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
   const bottomRef = useRef(null);
+  const prevMessageCount = useRef(0);
 
   const loadMessages = useCallback(async () => {
     const data = await chatService.getMessages(id);
@@ -29,7 +30,12 @@ function ChatRoom() {
   }, [loadMessages]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Only auto-scroll when a new message actually arrived — not on every
+    // poll tick, which creates a new array reference even with identical data.
+    if (messages.length > prevMessageCount.current) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+    prevMessageCount.current = messages.length;
   }, [messages]);
 
   async function handleSend(e) {

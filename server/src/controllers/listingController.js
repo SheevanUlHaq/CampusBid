@@ -195,6 +195,44 @@ const markAsSold = asyncHandler(async (req, res) => {
   res.json({ success: true, listing });
 });
 
+// @route  POST /api/listings/:id/buy   (protected — buyer-initiated purchase)
+const buyListing = asyncHandler(async (req, res) => {
+  const listing = await Listing.findById(req.params.id);
+
+  if (!listing) {
+    res.status(404);
+    throw new Error("Listing not found");
+  }
+
+  if (listing.listingType !== "fixed") {
+    res.status(400);
+    throw new Error("This listing is not available for direct purchase");
+  }
+
+  if (listing.seller.toString() === req.user._id.toString()) {
+    res.status(403);
+    throw new Error("You cannot buy your own listing");
+  }
+
+  // Atomic guard: only succeeds if the listing is still "active" at the
+  // moment this runs — if two buyers click "Buy now" within milliseconds
+  // of each other, only the first one's update actually matches and wins.
+  // The second gets updated === null and a clear "already sold" error,
+  // instead of silently overwriting the first buyer.
+  const updated = await Listing.findOneAndUpdate(
+    { _id: req.params.id, status: "active" },
+    { $set: { status: "sold", buyer: req.user._id } },
+    { new: true },
+  );
+
+  if (!updated) {
+    res.status(409);
+    throw new Error("This item was just bought by someone else.");
+  }
+
+  res.json({ success: true, listing: updated });
+});
+
 const getMyListings = asyncHandler(async (req, res) => {
   const listings = await Listing.find({ seller: req.user._id }).sort({
     createdAt: -1,
@@ -249,6 +287,7 @@ export {
   updateListing,
   deleteListing,
   markAsSold,
+  buyListing,
   getMyListings,
   getActiveAuctions,
   getWonAuctions,

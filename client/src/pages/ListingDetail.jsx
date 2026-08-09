@@ -18,11 +18,15 @@ function formatCurrency(amount) {
 }
 
 function ListingDetail() {
+  const navigate = useNavigate();
+
   const { id } = useParams();
   const { user } = useAuth();
 
   const [listing, setListing] = useState(null);
   const [bids, setBids] = useState([]);
+  const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState("");
   const [activeImage, setActiveImage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,7 +69,20 @@ function ListingDetail() {
     }
   }
 
-  const navigate = useNavigate();
+  async function handleBuyNow() {
+    setBuyError("");
+    setBuying(true);
+    try {
+      await listingService.buy(id);
+      await loadListing(); // refresh so status/buyer updates and the Message button appears
+    } catch (err) {
+      setBuyError(
+        err.response?.data?.message || "Could not complete purchase.",
+      );
+    } finally {
+      setBuying(false);
+    }
+  }
 
   async function handleOpenChat() {
     const data = await chatService.getOrCreateForListing(id);
@@ -201,14 +218,22 @@ function ListingDetail() {
                   </Button>
                 )
               ) : (
-                <Button
-                  className="w-full"
-                  disabled={listing.status !== "active"}
-                >
-                  {listing.status === "active"
-                    ? "Buy now"
-                    : "No longer available"}
-                </Button>
+                <>
+                  <Button
+                    className="w-full"
+                    onClick={handleBuyNow}
+                    disabled={buying || listing.status !== "active"}
+                  >
+                    {listing.status !== "active"
+                      ? "No longer available"
+                      : buying
+                        ? "Processing..."
+                        : "Buy now"}
+                  </Button>
+                  {buyError && (
+                    <p className="text-sm text-danger-600 mt-2">{buyError}</p>
+                  )}
+                </>
               )}
             </div>
           </Card>

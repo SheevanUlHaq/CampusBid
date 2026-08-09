@@ -6,6 +6,7 @@ import {
   updateListing,
   deleteListing,
   markAsSold,
+  buyListing,
   getMyListings,
   getActiveAuctions,
   getWonAuctions,
@@ -34,5 +35,6 @@ router.get("/:id", getListingById);
 router.put("/:id", protect, upload.array("images", 6), updateListing);
 router.delete("/:id", protect, deleteListing);
 router.patch("/:id/sold", protect, markAsSold);
+router.post("/:id/buy", protect, buyListing);
 
 export default router;

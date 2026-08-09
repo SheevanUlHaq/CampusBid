@@ -45,6 +45,10 @@ const listingService = {
     const res = await api.get("/listings/purchased");
     return res.data;
   },
+  buy: async (id) => {
+    const res = await api.post(`/listings/${id}/buy`);
+    return res.data;
+  },
 };
 
 export default listingService;
